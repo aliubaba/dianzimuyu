@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电子木鱼 - 赛博积功德</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6741 50%, #8b7355 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            color: #fff;
+        }
+        
+        /* 禅意背景装饰 */
+        .zen-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.4;
+        }
+        
+        .floating-lotus {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.3;
+            animation: floatLotus 8s infinite ease-in-out;
+            filter: blur(1px);
+        }
+        
+        @keyframes floatLotus {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-50px) rotate(180deg); opacity: 0.6; }
+        }
+        
+        .zen-circle {
+            position: absolute;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: expand 6s infinite ease-out;
+        }
+        
+        @keyframes expand {
+            0% { transform: scale(0); opacity: 0.5; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+        
+        /* 游戏容器 */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 标题 */
+        .title {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 10px;
+            margin-bottom: 10px;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212,175,55,0.5);
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 1em;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        
+        /* 顶部工具栏 */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .toolbar-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(212,175,55,0.3);
+            color: #d4af37;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 400;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            letter-spacing: 1px;
+        }
+        
+        .toolbar-btn:hover {
+            background: rgba(212,175,55,0.2);
+            border-color: #d4af37;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .toolbar-btn.active {
+            background: rgba(212,175,55,0.3);
+            color: #fff;
+            border-color: #d4af37;
+            box-shadow: 0 0 15px rgba(212,175,55,0.3);
+        }
+        
+        /* 统计面板 - 禅意风格 */
+        .stats-panel {
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(212,175,55,0.2);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        
+        .stat-box {
+            text-align: center;
+            position: relative;
+        }
+        
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 60%;
+            width: 1px;
+            background: rgba(212,175,55,0.2);
+        }
+        
+        .stat-box:last-child::after {
+            display: none;
+        }
+        
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212,175,55,0.3);
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.6);
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+        
+        /* 游戏区域 - 木鱼 */
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .wooden-fish-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            padding: 50px;
+        }
+        
+        .wooden-fish-container:active {
+            transform: scale(0.95);
+        }
+        
+        .wooden-fish {
+            font-size: 140px;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.4));
+            animation: breathe 3s infinite ease-in-out;
+            position: relative;
+            z-index: 20;
+            transition: all 0.3s;
+        }
+        
+        /* 不同木鱼皮肤样式 */
+        .wooden-fish.gold {
+            filter: drop-shadow(0 15px 30px rgba(255,215,0,0.4)) 
+                    drop-shadow(0 0 30px rgba(255,215,0,0.2));
+            animation: goldGlow 2s infinite alternate, breathe 3s infinite ease-in-out;
+        }
+        
+        .wooden-fish.jade {
+            filter: drop-shadow(0 15px 30px rgba(0,255,127,0.3)) 
+                    drop-shadow(0 0 30px rgba(0,255,127,0.2));
+            animation: jadeGlow 3s infinite alternate, breathe 3s infinite ease-in-out;
+        }
+        
+        .wooden-fish.diamond {
+            filter: drop-shadow(0 15px 30px rgba(185,242,255,0.5)) 
+                    drop-shadow(0 0 40px rgba(255,255,255,0.3));
+            animation: diamondSparkle 2s infinite, breathe 3s infinite ease-in-out;
+        }
+        
+        @keyframes breathe {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+        
+        @keyframes goldGlow {
+            from { filter: drop-shadow(0 15px 30px rgba(255,215,0,0.4)) drop-shadow(0 0 30px rgba(255,215,0,0.2)); }
+            to { filter: drop-shadow(0 15px 40px rgba(255,215,0,0.6)) drop-shadow(0 0 50px rgba(255,215,0,0.4)); }
+        }
+        
+        @keyframes jadeGlow {
+            from { filter: drop-shadow(0 15px 30px rgba(0,255,127,0.3)) drop-shadow(0 0 30px rgba(0,255,127,0.2)); }
+            to { filter: drop-shadow(0 15px 40px rgba(0,255,127,0.5)) drop-shadow(0 0 50px rgba(0,255,127,0.3)); }
+        }
+        
+        @keyframes diamondSparkle {
+            0%, 100% { filter: drop-shadow(0 15px 30px rgba(185,242,255,0.5)) drop-shadow(0 0 40px rgba(255,255,255,0.3)); }
+            50% { filter: drop-shadow(0 15px 50px rgba(185,242,255,0.8)) drop-shadow(0 0 60px rgba(255,255,255,0.5)); }
+        }
+        
+        /* 敲击动画 */
+        .wooden-fish-container:hover .wooden-fish {
+            animation: knock 0.3s ease-out;
+        }
+        
+        @keyframes knock {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(0.9) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        
+        /* 木槌 */
+        .mallet {
+            position: absolute;
+            font-size: 60px;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-45deg);
+            pointer-events: none;
+            transition: all 0.1s;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            z-index: 30;
+        }
+        
+        .wooden-fish-container:active .mallet {
+            transform: translateY(-50%) rotate(-25deg) translateX(10px);
+        }
+        
+        /* 敲击提示 */
+        .knock-hint {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(212,175,55,0.8);
+            font-size: 0.9em;
+            letter-spacing: 2px;
+            animation: fadePulse 2s infinite;
+            white-space: nowrap;
+        }
+        
+        @keyframes fadePulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        /* 功德飘字 */
+        .merit-text {
+            position: absolute;
+            color: #d4af37;
+            font-weight: 700;
+            font-size: 1.4em;
+            pointer-events: none;
+            animation: meritFloat 1.2s ease-out forwards;
+            text-shadow: 0 0 10px rgba(212,175,55,0.5);
+            z-index: 100;
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        .merit-text.critical {
+            font-size: 2em;
+            color: #fff;
+            text-shadow: 0 0 20px #d4af37, 0 0 40px #d4af37;
+        }
+        
+        @keyframes meritFloat {
+            0% { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateY(-60px) scale(1.1);
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(-120px) scale(0.8); 
+            }
+        }
+        
+        /* 佛经文字浮现 */
+        .sutra-text {
+            position: absolute;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            font-weight: 300;
+            pointer-events: none;
+            animation: sutraFade 2s ease-out forwards;
+            z-index: 90;
+            font-family: 'Noto Serif SC', serif;
+            letter-spacing: 3px;
+        }
+        
+        @keyframes sutraFade {
+            0% { opacity: 0; transform: translateY(20px); }
+            20% { opacity: 1; transform: translateY(0); }
+            80% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-30px); }
+        }
+        
+        /* 莲花粒子 */
+        .lotus-particle {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            animation: lotusFly 1.5s ease-out forwards;
+            z-index: 80;
+        }
+        
+        @keyframes lotusFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) rotate(360deg) scale(0.3);
+            }
+        }
+        
+        /* 光环特效 */
+        .aura-ring {
+            position: absolute;
+            border: 2px solid rgba(212,175,55,0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: auraExpand 1s ease-out forwards;
+            z-index: 15;
+        }
+        
+        @keyframes auraExpand {
+            0% {
+                width: 50px;
+                height: 50px;
+                opacity: 1;
+            }
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+            }
+        }
+        
+        /* 商店面板 - 禅意风格 */
+        .shop-panel {
+            background: rgba(0,0,0,0.25);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid rgba(212,175,55,0.2);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .shop-title {
+            text-align: center;
+            color: #d4af37;
+            font-size: 1.3em;
+            font-weight: 400;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+        
+        .upgrades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        
+        .upgrade-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(212,175,55,0.3);
+            border-radius: 12px;
+            padding: 18px 15px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .upgrade-btn:hover:not(:disabled) {
+            background: rgba(212,175,55,0.15);
+            border-color: #d4af37;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .upgrade-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: rgba(255,255,255,0.1);
+        }
+        
+        .upgrade-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .upgrade-btn:hover::before {
+            left: 100%;
+        }
+        
+        .upgrade-icon {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .upgrade-name {
+            font-weight: 400;
+            font-size: 0.9em;
+            margin-bottom: 6px;
+            color: #d4af37;
+            letter-spacing: 1px;
+        }
+        
+        .upgrade-desc {
+            font-size: 0.75em;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 8px;
+        }
+        
+        .upgrade-cost {
+            font-size: 0.85em;
+            color: #d4af37;
+            font-weight: 700;
+        }
+        
+        .upgrade-level {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(212,175,55,0.9);
+            color: #2c3e50;
+            border-radius: 10px;
+            padding: 3px 10px;
+            font-size: 0.75em;
+            font-weight: 700;
+        }
+        
+        /* 皮肤商店弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #2c3e50 0%, #3d4f3a 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(212,175,55,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: modalSlide 0.3s ease-out;
+        }
+        
+        @keyframes modalSlide {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(212,175,55,0.2);
+            padding-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 1.4em;
+            color: #d4af37;
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.8em;
+            cursor: pointer;
+            color: rgba(255,255,255,0.6);
+            transition: color 0.3s;
+            line-height: 1;
+        }
+        
+        .close-btn:hover {
+            color: #d4af37;
+        }
+        
+        .skins-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .skin-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(212,175,55,0.2);
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .skin-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212,175,55,0.5);
+            background: rgba(212,175,55,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .skin-card.selected {
+            border-color: #d4af37;
+            background: rgba(212,175,55,0.15);
+            box-shadow: 0 0 30px rgba(212,175,55,0.2);
+        }
+        
+        .skin-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #d4af37;
+            color: #2c3e50;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+        
+        .skin-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .skin-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+        
+        .skin-name {
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+        
+        .skin-desc {
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        
+        .skin-bonus {
+            font-size: 0.8em;
+            color: #90EE90;
+            margin-bottom: 10px;
+        }
+        
+        .skin-price {
+            color: #d4af37;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        
+        .skin-owned {
+            color: #90EE90;
+            font-weight: 700;
+        }
+        
+        /* 成就提示 - 禅意风格 */
+        .achievement {
+            position: fixed;
+            top: 20px;
+            right: -350px;
+            background: linear-gradient(135deg, rgba(212,175,55,0.9), rgba(139,115,85,0.9));
+            color: #2c3e50;
+            padding: 20px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: right 0.5s ease-out;
+            z-index: 1000;
+            font-weight: 700;
+            border-left: 4px solid #fff;
+            max-width: 300px;
+        }
+        
+        .achievement.show {
+            right: 20px;
+        }
+        
+        /* 连击显示 */
+        .combo {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #d4af37;
+            font-size: 1.8em;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            text-shadow: 0 0 20px rgba(212,175,55,0.5);
+            letter-spacing: 3px;
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        .combo.show {
+            animation: comboZen 1s ease-out;
+        }
+        
+        @keyframes comboZen {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+            30% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 0; transform: translateX(-50%) scale(1) translateY(-40px); }
+        }
+        
+        /* 自动敲击指示器 */
+        .auto-indicator {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: rgba(212,175,55,0.2);
+            border: 1px solid rgba(212,175,55,0.4);
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.85em;
+            color: #d4af37;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .auto-indicator.active {
+            opacity: 1;
+            animation: pulse 2s infinite;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .title { font-size: 1.8em; letter-spacing: 5px; }
+            .wooden-fish { font-size: 100px; }
+            .stats-panel { grid-template-columns: 1fr; gap: 15px; }
+            .stat-box::after { display: none; }
+            .skins-grid { grid-template-columns: 1fr; }
+            .upgrades { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 禅意背景 -->
+    <div class="zen-bg" id="zenBg"></div>
+    
+    <!-- 成就提示 -->
+    <div class="achievement" id="achievement"></div>
+    
+    <!-- 连击显示 -->
+    <div class="combo" id="combo"></div>
+    
+    <div class="game-container">
+        <h1 class="title">电子木鱼</h1>
+        <p class="subtitle">赛博积功德，法力大无边</p>
+        
+        <!-- 顶部工具栏 -->
+        <div class="toolbar">
+            <button class="toolbar-btn" onclick="openSkinShop()">
+                🎨 法器商店
+            </button>
+            <button class="toolbar-btn" onclick="toggleAutoMode()" id="autoBtn">
+                ☸️ 自动诵经
+            </button>
+            <button class="toolbar-btn" onclick="resetGame()">
+                🔄 重置修行
+            </button>
+        </div>
+        
+        <!-- 统计面板 -->
+        <div class="stats-panel">
+            <div class="stat-box">
+                <div class="stat-value" id="merit">0</div>
+                <div class="stat-label">🙏 累计功德</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="perClick">1</div>
+                <div class="stat-label">🔨 每敲功德</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="perSecond">0</div>
+                <div class="stat-label">📿 每秒自增</div>
+            </div>
+        </div>
+        
+        <!-- 游戏区域 -->
+        <div class="game-area">
+            <div class="auto-indicator" id="autoIndicator">☸️ 自动诵经中...</div>
+            <div class="wooden-fish-container" id="fishContainer">
+                <div class="wooden-fish" id="woodenFish">🪵</div>
+                <div class="mallet" id="mallet">🔨</div>
+                <div class="knock-hint">点击敲击积功德</div>
+            </div>
+        </div>
+        
+        <!-- 升级商店 -->
+        <div class="shop-panel">
+            <div class="shop-title">🏛️ 佛门宝库</div>
+            <div class="upgrades">
+                <button class="upgrade-btn" id="upgrade1" onclick="buyUpgrade(1)">
+                    <span class="upgrade-level" id="level1">Lv.0</span>
+                    <span class="upgrade-icon">📖</span>
+                    <div class="upgrade-name">诵经加持</div>
+                    <div class="upgrade-desc">虔诚诵经，功德+1</div>
+                    <div class="upgrade-cost">功德 <span id="cost1">100</span></div>
+                </button>
+                
+                <button class="upgrade-btn" id="upgrade2" onclick="buyUpgrade(2)">
+                    <span class="upgrade-level" id="level2">Lv.0</span>
+                    <span class="upgrade-icon">🕯️</span>
+                    <div class="upgrade-name">供灯祈福</div>
+                    <div class="upgrade-desc">佛前供灯，自动+5</div>
+                    <div class="upgrade-cost">功德 <span id="cost2">500</span></div>
+                </button>
+                
+                <button class="upgrade-btn" id="upgrade3" onclick="buyUpgrade(3)">
+                    <span class="upgrade-level" id="level3">Lv.0</span>
+                    <span class="upgrade-icon">🧘</span>
+                    <div class="upgrade-name">打坐冥想</div>
+                    <div class="upgrade-desc">禅定修行，点击+10</div>
+                    <div class="upgrade-cost">功德 <span id="cost3">2000</span></div>
+                </button>
+                
+                <button class="upgrade-btn" id="upgrade4" onclick="buyUpgrade(4)">
+                    <span class="upgrade-level" id="level4">Lv.0</span>
+                    <span class="upgrade-icon">🏯</span>
+                    <div class="upgrade-name">修建寺庙</div>
+                    <div class="upgrade-desc">大兴土木，自动+50</div>
+                    <div class="upgrade-cost">功德 <span id="cost4">10000</span></div>
+                </button>
+                
+                <button class="upgrade-btn" id="upgrade5" onclick="buyUpgrade(5)">
+                    <span class="upgrade-level" id="level5">Lv.0</span>
+                    <span class="upgrade-icon">🌸</span>
+                    <div class="upgrade-name">莲花化身</div>
+                    <div class="upgrade-desc">普度众生，全属性+25%</div>
+                    <div class="upgrade-cost">功德 <span id="cost5">50000</span></div>
+                </button>
+                
+                <button class="upgrade-btn" id="upgrade6" onclick="buyUpgrade(6)">
+                    <span class="upgrade-level" id="level6">Lv.0</span>
+                    <span class="upgrade-icon">⚡</span>
+                    <div class="upgrade-name">佛法无边</div>
+                    <div class="upgrade-desc">顿悟大道，暴击率+10%</div>
+                    <div class="upgrade-cost">功德 <span id="cost6">100000</span></div>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 皮肤商店弹窗 -->
+    <div class="modal" id="skinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">🎨 法器商店</div>
+                <button class="close-btn" onclick="closeSkinShop()">&times;</button>
+            </div>
+            <div class="skins-grid" id="skinsGrid">
+                <!-- 皮肤卡片由JS生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        let gameState = {
+            merit: 0,           // 功德值
+            perClick: 1,        // 每次敲击功德
+            perSecond: 0,       // 每秒自动功德
+            clickCount: 0,      // 点击次数
+            lastClickTime: 0,   // 上次点击时间
+            combo: 0,           // 连击数
+            critRate: 0,        // 暴击率
+            currentSkin: 'wood',
+            autoMode: false,    // 自动敲击模式
+            ownedSkins: ['wood'],
+            upgrades: {
+                1: { level: 0, baseCost: 100, baseEffect: 1, costMultiplier: 1.4 },   // 诵经加持 - 点击
+                2: { level: 0, baseCost: 500, baseEffect: 5, costMultiplier: 1.5 },   // 供灯祈福 - 自动
+                3: { level: 0, baseCost: 2000, baseEffect: 10, costMultiplier: 1.6 },  // 打坐冥想 - 点击
+                4: { level: 0, baseCost: 10000, baseEffect: 50, costMultiplier: 1.7 }, // 修建寺庙 - 自动
+                5: { level: 0, baseCost: 50000, baseEffect: 0.25, costMultiplier: 2.0 }, // 莲花化身 - 百分比加成
+                6: { level: 0, baseCost: 100000, baseEffect: 0.1, costMultiplier: 1.8 }  // 佛法无边 - 暴击率
+            }
+        };
+
+        // 木鱼皮肤配置
+        const skins = {
+            wood: {
+                id: 'wood',
+                name: '檀木鱼',
+                icon: '🪵',
+                desc: '古朴檀香，静心养性',
+                price: 0,
+                bonus: 0,
+                color: '#8B4513',
+                mallet: '🔨'
+            },
+            bronze: {
+                id: 'bronze',
+                name: '青铜磬',
+                icon: '🔔',
+                desc: '钟声悠扬，功德+20%',
+                price: 2000,
+                bonus: 0.2,
+                color: '#CD7F32',
+                mallet: '🥢'
+            },
+            jade: {
+                id: 'jade',
+                name: '翡翠木鱼',
+                icon: '💎',
+                desc: '温润如玉，自动收益+30%',
+                price: 8000,
+                bonus: 0,
+                autoBonus: 0.3,
+                color: '#00CED1',
+                mallet: '🪄'
+            },
+            gold: {
+                id: 'gold',
+                name: '金身法器',
+                icon: '👑',
+                desc: '佛光普照，全收益+35%',
+                price: 50000,
+                bonus: 0.35,
+                autoBonus: 0.35,
+                color: '#FFD700',
+                mallet: '⚜️'
+            },
+            diamond: {
+                id: 'diamond',
+                name: '菩提圣物',
+                icon: '☸️',
+                desc: '万法归一，暴击伤害×3',
+                price: 200000,
+                bonus: 0.5,
+                critMultiplier: 3,
+                color: '#E0F7FA',
+                mallet: '✨'
+            }
+        };
+
+        // 佛经语录
+        const sutras = [
+            '南无阿弥陀佛', '唵嘛呢叭咪吽', '嗡阿吽', 
+            '般若波罗蜜多心经', '大悲咒', '金刚经',
+            '色即是空', '空即是色', '诸法空相',
+            '菩提本无树', '明镜亦非台', '本来无一物',
+            '何处惹尘埃', '一切有为法', '如梦幻泡影',
+            '如露亦如电', '应作如是观', '功德+1',
+            '善哉善哉', '我佛慈悲', '福慧双增'
+        ];
+
+        // 成就系统
+        const achievements = [
+            { merit: 100, title: "初入佛门", desc: "敲下第一声木鱼" },
+            { merit: 108, title: "念珠圆满", desc: "108声佛号，一串念珠" },
+            { merit: 1000, title: "虔诚居士", desc: "千声佛号，功德无量" },
+            { merit: 10000, title: "得道高僧", desc: "万声木鱼，法号响亮" },
+            { merit: 108000, title: "十万八千", desc: "西游记的距离，你的功德" },
+            { merit: 1000000, title: "立地成佛", desc: "百万功德，功德圆满" }
+        ];
+        let unlockedAchievements = new Set();
+
+        // 初始化禅意背景
+        function initZenBackground() {
+            const bg = document.getElementById('zenBg');
+            
+            // 添加漂浮莲花
+            for (let i = 0; i < 8; i++) {
+                const lotus = document.createElement('div');
+                lotus.className = 'floating-lotus';
+                lotus.textContent = ['🪷', '✿', '❀', '✾'][Math.floor(Math.random() * 4)];
+                lotus.style.left = Math.random() * 100 + '%';
+                lotus.style.top = Math.random() * 100 + '%';
+                lotus.style.animationDelay = Math.random() * 8 + 's';
+                lotus.style.animationDuration = (6 + Math.random() * 4) + 's';
+                lotus.style.fontSize = (20 + Math.random() * 20) + 'px';
+                bg.appendChild(lotus);
+            }
+            
+            // 添加禅意圆圈
+            for (let i = 0; i < 3; i++) {
+                setInterval(() => {
+                    const circle = document.createElement('div');
+                    circle.className = 'zen-circle';
+                    circle.style.left = Math.random() * 100 + '%';
+                    circle.style.top = Math.random() * 100 + '%';
+                    circle.style.width = '100px';
+                    circle.style.height = '100px';
+                    bg.appendChild(circle);
+                    setTimeout(() => circle.remove(), 6000);
+                }, 2000 + i * 1000);
+            }
+        }
+
+        // 获取当前皮肤
+        function getCurrentSkin() {
+            return skins[gameState.currentSkin];
+        }
+
+        // 计算实际收益（含皮肤加成）
+        function getActualEarnings() {
+            const skin = getCurrentSkin();
+            let click = gameState.perClick;
+            let auto = gameState.perSecond;
+            
+            // 莲花化身百分比加成
+            const multiplier = 1 + (gameState.upgrades[5].level * 0.25);
+            click = Math.floor(click * multiplier);
+            auto = Math.floor(auto * multiplier);
+            
+            // 皮肤加成
+            if (skin.bonus) {
+                click = Math.floor(click * (1 + skin.bonus));
+                auto = Math.floor(auto * (1 + skin.bonus));
+            }
+            if (skin.autoBonus) {
+                auto = Math.floor(auto * (1 + skin.autoBonus));
+            }
+            
+            return { click, auto };
+        }
+
+        // 敲击木鱼
+        const fishContainer = document.getElementById('fishContainer');
+        fishContainer.addEventListener('click', function(e) {
+            knockFish(e.clientX, e.clientY);
+        });
+
+        function knockFish(x, y) {
+            const now = Date.now();
+            
+            // 连击系统
+            if (now - gameState.lastClickTime < 400) {
+                gameState.combo++;
+            } else {
+                gameState.combo = 1;
+            }
+            gameState.lastClickTime = now;
+            
+            // 计算功德
+            const earnings = getActualEarnings();
+            let merit = earnings.click;
+            
+            // 暴击判定
+            const skin = getCurrentSkin();
+            let isCrit = false;
+            const totalCritRate = gameState.critRate + (gameState.upgrades[6].level * 0.1);
+            
+            if (Math.random() < totalCritRate) {
+                isCrit = true;
+                const critMulti = skin.critMultiplier || 2;
+                merit = Math.floor(merit * critMulti);
+            }
+            
+            // 连击加成（超过5连击）
+            if (gameState.combo > 5) {
+                merit = Math.floor(merit * (1 + gameState.combo * 0.05));
+                showCombo(gameState.combo);
+            }
+            
+            gameState.merit += merit;
+            gameState.clickCount++;
+            
+            // 视觉反馈
+            createMeritText(x, y, merit, isCrit);
+            createLotusParticles(x, y);
+            createAuraRing(x, y);
+            showRandomSutra(x, y);
+            
+            // 木鱼动画
+            const fish = document.getElementById('woodenFish');
+            fish.style.transform = 'scale(0.9)';
+            setTimeout(() => fish.style.transform = '', 100);
+            
+            // 音效模拟（视觉反馈）
+            createSoundWave(x, y);
+            
+            updateDisplay();
+            checkAchievements();
+        }
+
+        // 创建功德飘字
+        function createMeritText(x, y, merit, isCrit) {
+            const el = document.createElement('div');
+            el.className = 'merit-text';
+            if (isCrit) el.classList.add('critical');
+            el.textContent = (isCrit ? '暴击！' : '功德+') + merit;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        // 创建莲花粒子
+        function createLotusParticles(x, y) {
+            const lotuses = ['🪷', '✿', '❀', '🌸', '💮'];
+            const colors = ['#FFB6C1', '#FFA07A', '#FFD700', '#FF69B4', '#DDA0DD'];
+            
+            for (let i = 0; i < 6; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'lotus-particle';
+                particle.textContent = lotuses[Math.floor(Math.random() * lotuses.length)];
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.color = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+                const velocity = 80 + Math.random() * 60;
+                particle.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1500);
+            }
+        }
+
+        // 创建光环
+        function createAuraRing(x, y) {
+            const ring = document.createElement('div');
+            ring.className = 'aura-ring';
+            ring.style.left = (x - 25) + 'px';
+            ring.style.top = (y - 25) + 'px';
+            document.body.appendChild(ring);
+            setTimeout(() => ring.remove(), 1000);
+        }
+
+        // 显示随机佛经
+        function showRandomSutra(x, y) {
+            if (Math.random() > 0.7) { // 30%概率显示
+                const sutra = sutras[Math.floor(Math.random() * sutras.length)];
+                const el = document.createElement('div');
+                el.className = 'sutra-text';
+                el.textContent = sutra;
+                el.style.left = (x + Math.random() * 100 - 50) + 'px';
+                el.style.top = (y - 80 - Math.random() * 50) + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2000);
+            }
+        }
+
+        // 创建声波视觉效果
+        function createSoundWave(x, y) {
+            const wave = document.createElement('div');
+            wave.style.position = 'absolute';
+            wave.style.left = x + 'px';
+            wave.style.top = y + 'px';
+            wave.style.width = '10px';
+            wave.style.height = '10px';
+            wave.style.border = '2px solid rgba(212,175,55,0.6)';
+            wave.style.borderRadius = '50%';
+            wave.style.transform = 'translate(-50%, -50%)';
+            wave.style.pointerEvents = 'none';
+            wave.style.animation = 'auraExpand 0.6s ease-out forwards';
+            document.body.appendChild(wave);
+            setTimeout(() => wave.remove(), 600);
+        }
+
+        // 显示连击
+        function showCombo(combo) {
+            const comboEl = document.getElementById('combo');
+            comboEl.textContent = `${combo} 连击`;
+            comboEl.classList.remove('show');
+            void comboEl.offsetWidth;
+            comboEl.classList.add('show');
+        }
+
+        // 购买升级
+        function buyUpgrade(id) {
+            const upgrade = gameState.upgrades[id];
+            const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+            
+            if (gameState.merit >= cost) {
+                gameState.merit -= cost;
+                upgrade.level++;
+                
+                // 应用效果
+                if (id === 1) {
+                    gameState.perClick += upgrade.baseEffect;
+                } else if (id === 2) {
+                    gameState.perSecond += upgrade.baseEffect;
+                } else if (id === 3) {
+                    gameState.perClick += upgrade.baseEffect;
+                } else if (id === 4) {
+                    gameState.perSecond += upgrade.baseEffect;
+                } else if (id === 5) {
+                    // 百分比加成，无需额外操作
+                } else if (id === 6) {
+                    gameState.critRate += upgrade.baseEffect;
+                }
+                
+                // 升级反馈
+                createMeritText(
+                    window.innerWidth / 2, 
+                    window.innerHeight / 2, 
+                    '佛法精进！', 
+                    true
+                );
+                
+                updateDisplay();
+            }
+        }
+
+        // 皮肤商店
+        function openSkinShop() {
+            const modal = document.getElementById('skinModal');
+            const grid = document.getElementById('skinsGrid');
+            grid.innerHTML = '';
+            
+            Object.values(skins).forEach(skin => {
+                const isOwned = gameState.ownedSkins.includes(skin.id);
+                const isSelected = gameState.currentSkin === skin.id;
+                
+                const card = document.createElement('div');
+                card.className = `skin-card ${isSelected ? 'selected' : ''} ${!isOwned ? 'locked' : ''}`;
+                card.onclick = () => selectSkin(skin.id);
+                
+                let bonusText = '';
+                if (skin.bonus && skin.autoBonus) bonusText = `全收益+${(skin.bonus*100).toFixed(0)}%`;
+                else if (skin.bonus) bonusText = `点击+${(skin.bonus*100).toFixed(0)}%`;
+                else if (skin.autoBonus) bonusText = `自动+${(skin.autoBonus*100).toFixed(0)}%`;
+                if (skin.critMultiplier) bonusText += ` 暴击×${skin.critMultiplier}`;
+                
+                card.innerHTML = `
+                    <span class="skin-icon">${skin.icon}</span>
+                    <div class="skin-name">${skin.name}</div>
+                    <div class="skin-desc">${skin.desc}</div>
+                    ${bonusText ? `<div class="skin-bonus">${bonusText}</div>` : ''}
+                    <div class="${isOwned ? 'skin-owned' : 'skin-price'}">
+                        ${isOwned ? (isSelected ? '✓ 使用中' : '已拥有') : '功德 ' + formatNumber(skin.price)}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+            
+            modal.classList.add('active');
+        }
+
+        function closeSkinShop() {
+            document.getElementById('skinModal').classList.remove('active');
+        }
+
+        function selectSkin(skinId) {
+            const skin = skins[skinId];
+            
+            if (!gameState.ownedSkins.includes(skinId)) {
+                if (gameState.merit >= skin.price) {
+                    gameState.merit -= skin.price;
+                    gameState.ownedSkins.push(skinId);
+                    showAchievement({
+                        title: "获得法器",
+                        desc: `${skin.name} 已认主`
+                    });
+                } else {
+                    alert('功德不足，还需修行！');
+                    return;
+                }
+            }
+            
+            gameState.currentSkin = skinId;
+            updateSkinDisplay();
+            updateDisplay();
+            openSkinShop();
+        }
+
+        function updateSkinDisplay() {
+            const fish = document.getElementById('woodenFish');
+            const mallet = document.getElementById('mallet');
+            const skin = getCurrentSkin();
+            
+            fish.textContent = skin.icon;
+            mallet.textContent = skin.mallet;
+            
+            fish.className = 'wooden-fish';
+            if (skin.id === 'gold') fish.classList.add('gold');
+            else if (skin.id === 'jade') fish.classList.add('jade');
+            else if (skin.id === 'diamond') fish.classList.add('diamond');
+        }
+
+        // 自动诵经模式
+        let autoInterval = null;
+        function toggleAutoMode() {
+            gameState.autoMode = !gameState.autoMode;
+            const btn = document.getElementById('autoBtn');
+            const indicator = document.getElementById('autoIndicator');
+            
+            if (gameState.autoMode) {
+                btn.classList.add('active');
+                indicator.classList.add('active');
+                
+                // 每0.5秒自动敲击一次
+                autoInterval = setInterval(() => {
+                    const rect = fishContainer.getBoundingClientRect();
+                    const x = rect.left + rect.width / 2 + (Math.random() * 40 - 20);
+                    const y = rect.top + rect.height / 2 + (Math.random() * 40 - 20);
+                    knockFish(x, y);
+                }, 500);
+            } else {
+                btn.classList.remove('active');
+                indicator.classList.remove('active');
+                clearInterval(autoInterval);
+            }
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('merit').textContent = formatNumber(gameState.merit);
+            
+            const earnings = getActualEarnings();
+            document.getElementById('perClick').textContent = formatNumber(earnings.click);
+            document.getElementById('perSecond').textContent = formatNumber(earnings.auto);
+            
+            // 更新商店按钮
+            for (let i = 1; i <= 6; i++) {
+                const upgrade = gameState.upgrades[i];
+                const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+                const btn = document.getElementById(`upgrade${i}`);
+                
+                document.getElementById(`cost${i}`).textContent = formatNumber(cost);
+                document.getElementById(`level${i}`).textContent = `Lv.${upgrade.level}`;
+                
+                btn.disabled = gameState.merit < cost;
+            }
+        }
+
+        // 格式化数字
+        function formatNumber(num) {
+            if (num >= 100000000) return (num / 100000000).toFixed(1) + '亿';
+            if (num >= 10000) return (num / 10000).toFixed(1) + '万';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        // 检查成就
+        function checkAchievements() {
+            achievements.forEach(ach => {
+                if (gameState.merit >= ach.merit && !unlockedAchievements.has(ach.title)) {
+                    unlockedAchievements.add(ach.title);
+                    showAchievement(ach);
+                }
+            });
+        }
+
+        // 显示成就
+        function showAchievement(ach) {
+            const el = document.getElementById('achievement');
+            el.innerHTML = `
+                <div style="font-size: 1.1em; margin-bottom: 8px;">🏆 ${ach.title}</div>
+                <div style="font-size: 0.9em; opacity: 0.9;">${ach.desc}</div>
+            `;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+
+        // 重置游戏
+        function resetGame() {
+            if (confirm('确定要重置修行吗？所有功德将化为乌有...')) {
+                localStorage.removeItem('woodenFishGame');
+                location.reload();
+            }
+        }
+
+        // 自动收益
+        setInterval(() => {
+            if (gameState.perSecond > 0) {
+                const earnings = getActualEarnings();
+                gameState.merit += earnings.auto;
+                updateDisplay();
+                checkAchievements();
+            }
+        }, 1000);
+
+        // 重置连击
+        setInterval(() => {
+            if (Date.now() - gameState.lastClickTime > 1000) {
+                gameState.combo = 0;
+            }
+        }, 100);
+
+        // 初始化
+        initZenBackground();
+        updateSkinDisplay();
+        updateDisplay();
+
+        // 自动保存
+        setInterval(() => {
+            localStorage.setItem('woodenFishGame', JSON.stringify(gameState));
+        }, 5000);
+
+        // 加载存档
+        window.onload = function() {
+            const saved = localStorage.getItem('woodenFishGame');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                gameState = { ...gameState, ...loaded };
+                if (loaded.upgrades) gameState.upgrades = loaded.upgrades;
+                
+                updateSkinDisplay();
+                updateDisplay();
+            }
+        };
+    </script>
+</body>
+</html>
